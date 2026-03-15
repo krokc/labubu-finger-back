@@ -1,0 +1,9 @@
+services:
+  qt-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: qt-backend
+    ports:
+      - "8080:8000"
+    restart: unless-stopped

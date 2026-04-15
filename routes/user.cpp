@@ -1,5 +1,5 @@
 #pragma once
-
+#include <iostream>
 #include <QHttpServer>
 #include <QJsonObject>
 #include <QString>
@@ -10,6 +10,8 @@
 #include "../services/AuthService.cpp"
 #include "../models.cpp"
 #include "utils.cpp"
+
+using namespace std;
 
 inline void registerUserRoutes(QHttpServer &server, Database &db, AuthService &auth) {
     server.route("/users/value", QHttpServerRequest::Method::Options, []() {
@@ -44,6 +46,27 @@ inline void registerUserRoutes(QHttpServer &server, Database &db, AuthService &a
                      }
 
                      return jsonResponse(QJsonObject{{"ok", true}});
+                 });
+
+    server.route("/users/me/value", QHttpServerRequest::Method::Options, []() {
+        QHttpServerResponse resp(QHttpServerResponse::StatusCode::NoContent);
+        resp.setHeaders(corsHeaders());
+        return resp;
+    });
+
+    server.route("/users/me/value",
+                 QHttpServerRequest::Method::Get,
+                 [&](const QHttpServerRequest &req) {
+                     auto userIdOpt = auth.checkAuth(req);
+
+                     if (!userIdOpt)
+                         return errorResponse(401, "Unauthorized");
+
+                     auto userOpt = db.userFindById(*userIdOpt);
+
+                     const DbUser user = *userOpt;
+
+                     return jsonResponse(QJsonObject{{"value", user.value}});
                  });
 
     server.route("/users/top", QHttpServerRequest::Method::Options, []() {

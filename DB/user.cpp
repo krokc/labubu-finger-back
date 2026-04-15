@@ -7,9 +7,11 @@
 #include <QString>
 #include <optional>
 #include <QDateTime>
-
+#include <iostream>
 #include "../models.cpp"
 #include "base.cpp"
+
+using namespace std;
 
 class UserDatabase : public DatabaseBase {
 public:

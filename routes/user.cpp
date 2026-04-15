@@ -6,13 +6,18 @@
 #include <QUrlQuery>
 #include <QJsonArray>
 #include <QVector>
-
 #include "../DB/database.cpp"
 #include "../services/AuthService.cpp"
 #include "../models.cpp"
 #include "utils.cpp"
 
 inline void registerUserRoutes(QHttpServer &server, Database &db, AuthService &auth) {
+    server.route("/users/value", QHttpServerRequest::Method::Options, []() {
+        QHttpServerResponse resp(QHttpServerResponse::StatusCode::NoContent);
+        resp.setHeaders(corsHeaders());
+        return resp;
+    });
+
     server.route("/users/value",
                  QHttpServerRequest::Method::Post,
                  [&](const QHttpServerRequest &req) {
@@ -40,6 +45,12 @@ inline void registerUserRoutes(QHttpServer &server, Database &db, AuthService &a
 
                      return jsonResponse(QJsonObject{{"ok", true}});
                  });
+
+    server.route("/users/top", QHttpServerRequest::Method::Options, []() {
+        QHttpServerResponse resp(QHttpServerResponse::StatusCode::NoContent);
+        resp.setHeaders(corsHeaders());
+        return resp;
+    });
 
     server.route("/users/top", QHttpServerRequest::Method::Get,
                  [&](const QHttpServerRequest &req) {
@@ -79,6 +90,12 @@ inline void registerUserRoutes(QHttpServer &server, Database &db, AuthService &a
                      });
                  });
 
+    server.route("/users/me/rank", QHttpServerRequest::Method::Options, []() {
+        QHttpServerResponse resp(QHttpServerResponse::StatusCode::NoContent);
+        resp.setHeaders(corsHeaders());
+        return resp;
+    });
+
     server.route("/users/me/rank", QHttpServerRequest::Method::Get,
                  [&](const QHttpServerRequest &req) {
                      auto userIdOpt = auth.checkAuth(req);
@@ -94,6 +111,12 @@ inline void registerUserRoutes(QHttpServer &server, Database &db, AuthService &a
                          {"rank", rankOpt},
                      });
                  });
+
+    server.route("/users/activate", QHttpServerRequest::Method::Options, []() {
+        QHttpServerResponse resp(QHttpServerResponse::StatusCode::NoContent);
+        resp.setHeaders(corsHeaders());
+        return resp;
+    });
 
     server.route("/users/activate",
                  QHttpServerRequest::Method::Post,
@@ -114,6 +137,12 @@ inline void registerUserRoutes(QHttpServer &server, Database &db, AuthService &a
                          {"minutesLeft", minutesLeft},
                      });
                  });
+
+    server.route("/users/coefficient", QHttpServerRequest::Method::Options, []() {
+        QHttpServerResponse resp(QHttpServerResponse::StatusCode::NoContent);
+        resp.setHeaders(corsHeaders());
+        return resp;
+    });
 
     server.route("/users/coefficient",
                  QHttpServerRequest::Method::Post,

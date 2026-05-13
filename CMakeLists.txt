@@ -10,13 +10,15 @@ find_package(Qt6 REQUIRED COMPONENTS Core Network HttpServer Sql)
 
 add_executable(Qt6 main.cpp
         DB/database.cpp
-        models/user.h
         services/AuthService.cpp
         models.cpp
 )
 target_link_libraries(Qt6 PRIVATE Qt6::Core Qt6::Network Qt6::HttpServer Qt6::Sql)
 
-# Автодеплой DLL/плагинов на Windows
+add_executable(run_my_tests unitTest.cpp)
+
+target_link_libraries(run_my_tests PRIVATE Qt6::Core Qt6::Network Qt6::HttpServer Qt6::Sql)
+
 if (WIN32)
     get_target_property(_qt6_qmake_location Qt6::qmake IMPORTED_LOCATION)
     get_filename_component(_qt6_bin_dir "${_qt6_qmake_location}" DIRECTORY)

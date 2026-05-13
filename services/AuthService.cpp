@@ -35,13 +35,11 @@ public:
         return tokenStr;
     }
 
-    std::optional<quint64> checkAuth(const QHttpServerRequest &req) const {
-        const auto authHeader = req.value("Authorization");
-
+    std::optional<quint64> checkAuth(const QByteArray &authHeader) const {
         if (!authHeader.startsWith("Bearer "))
             return std::nullopt;
 
-        const QString token = authHeader.mid(7);
+        const QString token = QString::fromUtf8(authHeader.mid(7));
         auto &map = activeTokens();
 
         auto it = map.find(token);

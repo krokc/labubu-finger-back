@@ -14,4 +14,5 @@ struct DbUser {
 struct TopUserRow {
     QString nik;
     int value{};
+    int coefficient;
 };

@@ -118,6 +118,7 @@ public:
             TopUserRow r;
             r.nik = q.value(0).toString();
             r.value = q.value(1).toInt();
+            r.coefficient = q.value(2).toInt();
             out.push_back(std::move(r));
         }
 

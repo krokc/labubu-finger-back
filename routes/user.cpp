@@ -103,7 +103,8 @@ inline void registerUserRoutes(QHttpServer &server, Database &db, AuthService &a
                      for (const auto &r: rows) {
                          items.append(QJsonObject{
                              {"nik", r.nik},
-                             {"value", r.value}
+                             {"value", r.value},
+                             {"coefficient", r.coefficient}
                          });
                      }
 
@@ -194,4 +195,31 @@ inline void registerUserRoutes(QHttpServer &server, Database &db, AuthService &a
 
                      return jsonResponse(QJsonObject{{"coefficient", newCoefficient}});
                  });
+
+    server.route("/users/me/coefficient", QHttpServerRequest::Method::Options, []() {
+        QHttpServerResponse resp(QHttpServerResponse::StatusCode::NoContent);
+        resp.setHeaders(corsHeaders());
+        return resp;
+    });
+
+    server.route("/users/me/coefficient",
+                 QHttpServerRequest::Method::Get,
+                 [&](const QHttpServerRequest &req) {
+                     auto userIdOpt = auth.checkAuth(req);
+
+                     if (!userIdOpt)
+                         return errorResponse(401, "Unauthorized");
+
+                     auto userOpt = db.userFindById(*userIdOpt);
+
+                     const DbUser user = *userOpt;
+
+                     return jsonResponse(QJsonObject{{"coefficient", user.coefficient}});
+                 });
+
+    server.route("/users/top", QHttpServerRequest::Method::Options, []() {
+        QHttpServerResponse resp(QHttpServerResponse::StatusCode::NoContent);
+        resp.setHeaders(corsHeaders());
+        return resp;
+    });
 }
